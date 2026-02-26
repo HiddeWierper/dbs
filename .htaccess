@@ -1,0 +1,24 @@
+RewriteEngine On
+
+# Allow direct access to API files first (before any other rules)
+RewriteRule ^api/ - [L]
+
+# Allow direct access to /uploads/files
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^uploads/vehicles/ - [L]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^uploads/ - [L]
+
+# Stop processing if already in the /public directory
+RewriteRule ^public/ - [L]
+
+# Static resources if they exist
+RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+RewriteRule (.+) public/$1 [L]
+
+# Route all other requests (but API is already handled above)
+RewriteRule (.*) public/index.php [L]
+
+<FilesMatch "^\.env$">
+  Require all denied
+</FilesMatch>

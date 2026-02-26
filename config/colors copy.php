@@ -1,0 +1,22 @@
+<?php
+return [
+    'primary' => '#00faa0',
+    'secondary' => '#9f9ab1',
+    'dark_bg_primary' => '#3a3a52',
+    'dark_bg_secondary' => '#2a2a42',
+    'light_bg' => '#fff',
+    'light_bg_secondary' => '#f9fafb',
+    'dark_bg_900' => '#111827',
+    'dark_bg_800' => '#1f2937',
+    'dark_bg_700' => '#374151',
+    'text_dark' => '#3a3a52',
+    'text_light' => '#fff',
+    'text_gray_700' => '#374151',
+    'text_gray_300' => '#d1d5db',
+    'border_gray_300' => '#d1d5db',
+    'border_gray_600' => '#4b5563',
+    'border_gray_700' => '#374151',
+    'border_gray_200' => '#e5e7eb',
+    'error' => '#ef4444',
+    'success' => '#00faa0',
+];

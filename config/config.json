@@ -1,0 +1,5 @@
+{
+    "sitename": "DBS",
+    "noAccessWithoutLogin": false,
+    "basepath": "\/dbs"
+}
