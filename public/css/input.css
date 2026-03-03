@@ -11,6 +11,25 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: "Viga";
+  src: url(../fonts/Viga-Regular.ttf);
+    font-weight: normal;
+  font-style: normal;
+}
+
+*{
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transition: 0.3s;
+  font-family: "Viga";
+}
+
+.hero{
+  margin-top: 5rem;
+}
+
 /* Material Design Icons Styling */
 .day-icons {
   font-family: "Material Design";

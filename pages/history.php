@@ -227,6 +227,32 @@ $bikeCount = $totalCount - $scooterCount;
             overflow-y: auto;
         }
 
+        @media (max-width: 768px) {
+            .modal-body {
+                flex-direction: column;
+                overflow-y: auto;
+                max-height: calc(90vh - 100px);
+            }
+
+            .modal-left {
+                width: 100%;
+                height: 220px;
+                flex-shrink: 0;
+            }
+
+            .modal-left img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .modal-right {
+                width: 100%;
+                padding: 16px;
+                overflow-y: unset;
+            }
+        }
+
         .registration-item {
             background: #f8f9fa;
             border-radius: 12px;
@@ -280,7 +306,7 @@ $bikeCount = $totalCount - $scooterCount;
     border-radius: 8px;
     font-size: 13px;
     white-space: nowrap;
-    z-index: 1000;
+    z-index: 9999;
     display: none;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     max-width: 300px;
@@ -312,6 +338,19 @@ $bikeCount = $totalCount - $scooterCount;
             width: 100%;
             display: block;
             border-radius: 8px;
+        }
+
+        .damage-list-mobile {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .damage-list-mobile {
+                display: block;
+            }
+            .damage-map-wrapper {
+                display: block;
+            }
         }
     </style>
 </head>
@@ -455,6 +494,9 @@ $bikeCount = $totalCount - $scooterCount;
     </div>
 </section>
 
+<!-- Damage Tooltip -->
+<div id="damageTooltip" class="damage-tooltip"></div>
+
 <!-- Modal -->
 <div id="vehicleModal" class="modal">
     <div class="modal-content">
@@ -569,14 +611,27 @@ $bikeCount = $totalCount - $scooterCount;
                   ${damagePoints.length > 0 ? `
                     <div class="mb-3">
                         <span class="font-semibold text-gray-700 text-sm">Schadelocaties (${damagePoints.length}):</span>
-                        <div class="bg-gray-100 rounded-lg p-4 mt-2">
+
+                        <!-- Desktop: visual map -->
+                        <div class="damage-map-wrapper bg-gray-100 rounded-lg p-4 mt-2">
                             <div style="position: relative; display: inline-block; width: 100%; max-width: 400px;">
                                 <img src="<?= rtrim($basePath, '/') ?>/uploads/${typeLabel === 'Scooter' ? 'nypscooter' : 'nypfiets'}.jpg" alt="${typeLabel}" style="width: 100%; display: block; border-radius: 8px;">
                                 ${damagePoints.map((point, idx) => `
-                                    <div style="position: absolute; left: ${point.x}%; top: ${point.y}%; width: 24px; height: 24px; background: red; border: 2px solid white; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 2px 8px rgba(0,0,0,0.3); cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; z-index: 10;"
+                                    <div style="position: absolute; left: ${point.x}%; top: ${point.y}%; width: 28px; height: 28px; background: red; border: 2px solid white; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 2px 8px rgba(0,0,0,0.5); cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; z-index: 10;"
                                          onclick="event.stopPropagation(); toggleTooltip(event, '${(point.description || 'Geen beschrijving').replace(/'/g, "\\'")}', ${reg.id}, ${idx})">${idx + 1}</div>
                                 `).join('')}
                             </div>
+                        </div>
+
+                        <!-- Mobile: input fields -->
+                        <div class="damage-list-mobile mt-2 space-y-2">
+                            ${damagePoints.map((point, idx) => `
+                                <div class="flex items-center gap-2">
+                                    <span style="min-width:28px; height:28px; background:red; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:12px;">${idx + 1}</span>
+                                    <input type="text" readonly value="${(point.description || 'Geen beschrijving').replace(/"/g, '&quot;')}"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-gray-50 text-gray-800" />
+                                </div>
+                            `).join('')}
                         </div>
                     </div>
                 ` : ''}
@@ -614,35 +669,41 @@ function toggleTooltip(event, text, registrationId, pointIndex) {
         }
 
         tooltip.innerHTML = content;
+        tooltip.style.visibility = 'hidden';
         tooltip.style.display = 'block';
 
-        // Get the damage marker position
-        const markerRect = event.target.getBoundingClientRect();
-        const tooltipRect = tooltip.getBoundingClientRect();
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
+        // Use requestAnimationFrame to ensure the tooltip is rendered before measuring
+        requestAnimationFrame(() => {
+            // Get the damage marker position
+            const markerRect = event.target.getBoundingClientRect();
+            const tooltipRect = tooltip.getBoundingClientRect();
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
 
-        // Center tooltip horizontally above the marker
-        let left = markerRect.left + (markerRect.width / 2) - (tooltipRect.width / 2);
+            // Center tooltip horizontally above the marker
+            let left = markerRect.left + (markerRect.width / 2) - (tooltipRect.width / 2);
 
-        // Position tooltip above the marker with some spacing
-        let top = markerRect.top - tooltipRect.height - 10;
+            // Position tooltip above the marker with some spacing
+            let top = markerRect.top - tooltipRect.height - 10;
 
-        // Ensure tooltip stays within viewport bounds horizontally
-        if (left < 10) {
-            left = 10;
-        } else if (left + tooltipRect.width > viewportWidth - 10) {
-            left = viewportWidth - tooltipRect.width - 10;
-        }
+            // Ensure tooltip stays within viewport bounds horizontally
+            if (left < 10) {
+                left = 10;
+            } else if (left + tooltipRect.width > viewportWidth - 10) {
+                left = viewportWidth - tooltipRect.width - 10;
+            }
 
-        // Ensure tooltip stays within viewport bounds vertically
-        if (top < 10) {
-            // If not enough space above, show below the marker
-            top = markerRect.bottom + 10;
-        }
+            // Ensure tooltip stays within viewport bounds vertically
+            if (top < 10) {
+                // If not enough space above, show below the marker
+                top = markerRect.bottom + 10;
+            }
 
-        tooltip.style.left = left + 'px';
-        tooltip.style.top = top + 'px';
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = top + 'px';
+            tooltip.style.visibility = 'visible';
+        });
+
         currentTooltip = `${registrationId}-${pointIndex}`;
     }
 }

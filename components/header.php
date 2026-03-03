@@ -121,7 +121,7 @@ $isHistoryPage = isset($slug) && ($slug === 'history' || $slug === 'my-vehicles'
                 </a>
             <?php endif; ?>
 
-            <a href="<?= $basePath ?>" class="service-button bg-[var(--dbs-red)] hover:bg-[var(--dbs-dark-red)] text-white px-6 py-2 rounded-full font-semibold shadow hover:shadow-lg transition hidden md:inline-block">
+            <a href="<?= $basePath ?>/register-vehicle" class="service-button bg-[var(--dbs-red)] hover:bg-[var(--dbs-dark-red)] text-white px-6 py-2 rounded-full font-semibold shadow hover:shadow-lg transition hidden md:inline-block">
                 Serviceverzoek indienen
             </a>
         </div>
